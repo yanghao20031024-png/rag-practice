@@ -1,0 +1,470 @@
+<title>杨浩 · AI Agent 开发工程师</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* 设计计划：A4 纸面文档 —— 冷灰纸底 + 墨色正文 + 石油蓝绿强调；Inter（拉丁/数字）+ 系统中文字体；单栏网格，细线分区。 */
+  :root {
+    --ground: #e8ebed;
+    --paper: #fdfdfc;
+    --ink: #1a222a;
+    --ink-soft: #46525c;
+    --ink-mute: #78838d;
+    --rule: #dee3e6;
+    --accent: #14606f;
+    --accent-soft: #e6eff1;
+    --shadow: 0 1px 2px rgba(16, 24, 32, 0.06), 0 18px 48px rgba(16, 24, 32, 0.10);
+    --font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0c1013;
+      --paper: #151b1f;
+      --ink: #e9edef;
+      --ink-soft: #b8c2c9;
+      --ink-mute: #89959e;
+      --rule: #2a3239;
+      --accent: #7cc0cf;
+      --accent-soft: #182b31;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0c1013;
+    --paper: #151b1f;
+    --ink: #e9edef;
+    --ink-soft: #b8c2c9;
+    --ink-mute: #89959e;
+    --rule: #2a3239;
+    --accent: #7cc0cf;
+    --accent-soft: #182b31;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  h1, h2, h3, p, ul, li, dl, dd, dt { margin: 0; padding: 0; }
+  ul { list-style: none; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 36px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 210mm;
+    margin-inline: auto;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    border-radius: 2px;
+    padding: 52px 58px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ---------- 页眉 ---------- */
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .masthead::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 64px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .masthead h1 {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+  .role {
+    margin-top: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .contact { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .contact li {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: start;
+  }
+  .c-label {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .c-value {
+    font-size: 13px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- 分区 ---------- */
+  .section { display: flex; flex-direction: column; gap: 13px; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .summary {
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    text-align: justify;
+  }
+
+  /* ---------- 技能 ---------- */
+  .skill-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 40px;
+  }
+  .skill-group { min-width: 0; }
+  .skill-group h3 {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .skill-list { display: flex; flex-direction: column; gap: 4px; }
+  .skill-list li {
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    padding-left: 11px;
+    position: relative;
+  }
+  .skill-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.65;
+  }
+  .skill-list strong { font-weight: 600; color: var(--ink); }
+
+  /* ---------- 经历 / 项目 ---------- */
+  .entries { display: flex; flex-direction: column; gap: 20px; }
+  .entry { display: flex; flex-direction: column; gap: 5px; }
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .entry-head h3 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .entry-meta {
+    font-size: 12px;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .entry-sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .stack {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+    color: var(--ink-mute);
+    overflow-wrap: anywhere;
+  }
+  .entry-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .bullets li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 6px;
+    height: 1.5px;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+  .num {
+    color: var(--accent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 640px) {
+    body { padding-block: 18px; }
+    .sheet { padding: 30px 20px 34px; gap: 22px; }
+    .masthead { grid-template-columns: 1fr; align-items: start; gap: 16px; }
+    .masthead h1 { font-size: 30px; }
+    .skill-grid { grid-template-columns: 1fr; gap: 16px; }
+    .entry-head { flex-direction: column; gap: 2px; }
+  }
+
+  /* ---------- 打印 ---------- */
+  @page { size: A4; margin: 12mm 15mm; }
+  @media print {
+    :root, :root[data-theme="dark"], :root[data-theme="light"] {
+      --ground: #ffffff;
+      --paper: #ffffff;
+      --ink: #141a20;
+      --ink-soft: #3d4750;
+      --ink-mute: #6d7780;
+      --rule: #d8dde0;
+      --accent: #14606f;
+      --accent-soft: #e6eff1;
+      color-scheme: light;
+    }
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      border-radius: 0;
+      gap: 13px;
+    }
+    .masthead { padding-bottom: 12px; }
+    .masthead h1 { font-size: 34px; }
+    .role { margin-top: 6px; font-size: 12.5px; }
+    .c-value { font-size: 12px; }
+    .summary { font-size: 13px; line-height: 1.78; }
+    .section { gap: 9px; }
+    .section-title { font-size: 12.2px; letter-spacing: 0.16em; }
+    .skill-grid { gap: 12px 40px; }
+    .skill-group h3 { font-size: 12px; margin-bottom: 4px; }
+    .skill-list { gap: 3px; }
+    .skill-list li { font-size: 12.4px; line-height: 1.68; }
+    .entries { gap: 14px; }
+    .entry { break-inside: avoid; }
+    .entry-head h3 { font-size: 14.3px; }
+    .entry-meta { font-size: 11.4px; }
+    .entry-sub { font-size: 12px; }
+    .stack { font-size: 11px; }
+    .entry-desc { font-size: 12.8px; line-height: 1.7; margin-top: 1px; }
+    .bullets { gap: 2px; margin-top: 2px; }
+    .bullets li { font-size: 12.9px; line-height: 1.72; }
+    .section-title { break-after: avoid; }
+    .section { break-inside: auto; }
+  }
+</style>
+
+<div class="sheet">
+  <header class="masthead">
+    <div>
+      <h1>杨浩</h1>
+      <p class="role">AI Agent 开发工程师 · 大模型应用开发</p>
+    </div>
+    <ul class="contact">
+      <li><span class="c-label">电话</span><span class="c-value">18954115547</span></li>
+      <li><span class="c-label">邮箱</span><span class="c-value">18954115547@163.com</span></li>
+      <li><span class="c-label">求职</span><span class="c-value">AI Agent 开发 / 大模型应用开发</span></li>
+    </ul>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">个人简介</h2>
+    <p class="summary">具备企业业务系统开发、AI 应用落地及软件测试的综合实践经验，专注 AI Agent 与大模型应用开发。参与 LangGraph Agent 工作流设计、RAG 知识检索链路搭建及多厂商大模型 API 接入，掌握工具调用、状态管理、条件路由、Checkpoint 持久化、权限控制与人工审批等核心机制。具备 AI 视频产品功能开发、模型能力集成、接口联调及云平台部署经验，能够借助 AI Coding 推进需求分析、功能实现、测试验证与问题排查。</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">核心技能</h2>
+    <div class="skill-grid">
+      <div class="skill-group">
+        <h3>AI Agent 与大模型应用</h3>
+        <ul class="skill-list">
+          <li><strong>LangGraph：</strong>State 状态管理、Node / Edge 工作流编排、条件路由、Checkpoint 持久化、Tool 工具调用及人工审批机制。</li>
+          <li><strong>Agent 工程：</strong>工具权限控制、任务状态跟踪、异常处理、证据核验及人工介入流程。</li>
+          <li><strong>RAG：</strong>文档预处理、文本切分、BGE Embedding 向量化、ChromaDB 向量存储及 Top-K 语义检索。</li>
+          <li><strong>模型与 API：</strong>OpenAI、Gemini、Claude、DeepSeek 大模型接入、Prompt 设计、接口调试及异常处理。</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>后端开发与工程实践</h3>
+        <ul class="skill-list">
+          <li><strong>Python / FastAPI：</strong>接口开发、请求参数校验、数据结构设计及异常处理。</li>
+          <li><strong>数据与检索：</strong>SQLite、ChromaDB、Supabase API，基础数据存储与检索实践。</li>
+          <li><strong>工程部署：</strong>Railway、Azure、Vercel、Cloudflare，应用部署、版本迭代及线上问题排查。</li>
+          <li><strong>测试保障：</strong>pytest、Selenium，自动化测试、用例设计、接口验证及缺陷分析。</li>
+          <li><strong>AI 辅助开发：</strong>Codex、Claude Code、Manus 辅助代码实现、功能调试与项目迭代。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">工作经历</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head">
+          <h3>杭州世曜元宇科技有限公司</h3>
+          <span class="entry-meta">2025.12 – 至今</span>
+        </div>
+        <p class="entry-sub">系统开发测试 / AI 应用方向</p>
+        <ul class="bullets">
+          <li>参与企业电商后台管理系统功能开发与持续迭代，协同商务、运营梳理业务需求，推进业务模块新增、流程优化、数据同步及接口联调，跟进版本上线与线上问题闭环。</li>
+          <li>参与 AitherHub AI 直播视频处理平台建设，推进视频解析、AI 内容分析、精彩片段识别、自动切片、字幕时间轴及日语翻译等功能落地。</li>
+          <li>对接多厂商大模型 API，参与模型能力集成与业务流程调试，排查模型调用异常、接口超时及数据处理问题。</li>
+          <li>参与 Railway、Azure 等云平台部署及版本迭代，结合 AI Coding 推进功能实现、测试验证和线上问题排查。</li>
+          <li>开展 LangGraph、OpenClaw Agent 应用实践，对接飞书 Bot，探索企业办公任务自动化与工具调用场景。</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head">
+          <h3>江苏润和软件股份有限公司</h3>
+          <span class="entry-meta">2024.10 – 2025.11</span>
+        </div>
+        <p class="entry-sub">软件测试工程师</p>
+        <ul class="bullets">
+          <li>参与华为鸿蒙 DevEco Studio 相关版本测试，负责功能验证、测试用例设计、缺陷提交及回归测试。</li>
+          <li>累计设计测试用例 <span class="num">500+</span>，提交高优先级缺陷 <span class="num">30</span> 项，跟进问题定位与修复闭环，保障版本交付质量。</li>
+          <li>基于 Python、pytest、Selenium 编写自动化测试脚本，脚本复用率达到 <span class="num">75%</span>，将单轮回归测试周期由 <span class="num">3 天</span>缩短至 <span class="num">1 天</span>。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">项目实践</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head">
+          <h3>企业业务故障诊断 Agent</h3>
+          <span class="entry-meta">LangGraph 工作流实践</span>
+        </div>
+        <p class="stack">Python · LangGraph · FastAPI · pytest</p>
+        <ul class="bullets">
+          <li>面向企业业务系统故障排查场景，设计 Agent 诊断工作流，覆盖问题信息收集、分析、证据查询及结果核验。</li>
+          <li>定义 Agent State 状态结构，通过 Node / Edge 编排、条件路由及 Checkpoint 持久化，实现任务状态跟踪与断点恢复。</li>
+          <li>将查询能力封装为 Agent Tool，引入工具权限校验、人工审批及操作范围控制，避免 Agent 越权执行。</li>
+          <li>设计证据核验与异常处理流程，对查询次数、证据不足及无法确认的情况设置限制和人工介入机制。</li>
+          <li>使用 pytest 编写 <span class="num">12</span> 项自动化测试并全部通过，验证项目核心逻辑。</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head">
+          <h3>AitherHub</h3>
+          <span class="entry-meta">AI 直播视频处理平台</span>
+        </div>
+        <p class="stack">Python · OpenAI · Gemini · Railway · Azure</p>
+        <p class="entry-desc">面向直播场景的 AI 视频处理平台，提供视频内容分析、精彩片段识别、自动剪辑切片及多语言字幕生成能力。</p>
+        <ul class="bullets">
+          <li>参与视频解析与 AI 内容分析功能开发，对接多厂商大模型 API，推进视频内容理解、精彩片段识别及自动切片功能落地。</li>
+          <li>参与字幕生成、字幕时间轴处理及日语翻译功能开发，完善视频处理与字幕输出链路。</li>
+          <li>参与 Railway / Azure 云平台部署及版本更新，排查模型调用异常、接口超时及部署环境问题。</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head">
+          <h3>RAG 知识检索实践</h3>
+          <span class="entry-meta">BGE + ChromaDB</span>
+        </div>
+        <p class="stack">Python · BGE Embedding · ChromaDB</p>
+        <ul class="bullets">
+          <li>完成业务文档预处理与文本切分，使用 BGE Embedding 将文本转换为 512 维向量。</li>
+          <li>将文本向量存入 ChromaDB，搭建基础向量检索流程，实现 Top-K 相关知识召回。</li>
+          <li>验证文档向量化及基础 RAG 检索链路。</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head">
+          <h3>OpenClaw × 飞书 Bot</h3>
+          <span class="entry-meta">办公助手原型</span>
+        </div>
+        <p class="stack">OpenClaw · 飞书开放平台 · 大模型 API</p>
+        <ul class="bullets">
+          <li>完成本地 OpenClaw 环境部署及模型参数配置。</li>
+          <li>对接飞书开放平台 Bot，实现消息接收与回复，打通消息交互链路。</li>
+          <li>实践 Agent 指令解析与工具调用，探索办公任务自动化处理场景。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">教育经历</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head">
+          <h3>山东工程职业技术大学</h3>
+          <span class="entry-meta">2022.09 – 2025.06</span>
+        </div>
+        <p class="entry-sub">大数据技术 · 专科</p>
+      </article>
+    </div>
+  </section>
+</div>

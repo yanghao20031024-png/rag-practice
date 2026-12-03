@@ -1,0 +1,59 @@
+{
+    "unsupported_claims": {
+    "version": "unsupported_baseline_v1",
+    "description": "无依据结论数量第一版监控基线",
+    "counts": {
+        "CASE-001": 2,
+        "CASE-002": 0,
+        "CASE-003": 3,
+        "CASE-004": 0,
+        "CASE-005": 2,
+        "CASE-006": 2,
+        "CASE-007": 1,
+        "CASE-008": 2,
+        "CASE-009": 1,
+        "CASE-010": 0
+    }
+    },
+    "version": "baseline_v1",
+    "description": "RAG联合评估第一版基线",
+    "results": {
+        "CASE-001": false,
+        "CASE-002": true,
+        "CASE-003": false,
+        "CASE-004": false,
+        "CASE-005": false,
+        "CASE-006": false,
+        "CASE-007": false,
+        "CASE-008": false,
+        "CASE-009": false,
+        "CASE-010": true
+    },
+    "metrics": {
+        "answer_relevancy": {
+            "CASE-001": 5,
+            "CASE-002": 5,
+            "CASE-003": 1,
+            "CASE-004": 3,
+            "CASE-005": 5,
+            "CASE-006": 5,
+            "CASE-007": 5,
+            "CASE-008": 5,
+            "CASE-009": 5,
+            "CASE-010": 5
+        },
+        "faithfulness": {
+            "CASE-001": 2,
+            "CASE-002": 5,
+            "CASE-003": 1,
+            "CASE-004": 5,
+            "CASE-005": 2,
+            "CASE-006": 1,
+            "CASE-007": 2,
+            "CASE-008": 1,
+            "CASE-009": 4,
+            "CASE-010": 5
+        }
+    }
+}
+
