@@ -14,10 +14,14 @@ from rag.rerank import rerank
 from rag.retrieval import keyword_search, rrf_fuse, vector_search
 
 
-def build_index(raw_docs: list[dict]) -> list[dict]:
+def build_index(
+    raw_docs: list[dict],
+    splitter=split,
+) -> list[dict]:
     """把原始文档切块并算好向量，得到可检索的知识库。
 
     raw_docs: [{"doc_id": str, "text": str}, ...]
+    splitter: 切块函数，默认按字数切；传 split_by_heading 则按标题切
     返回：     [{"doc_id": str, "text": str, "source": str, "embedding": list[float]}, ...]
 
     切块后 doc_id 的规则：
@@ -28,7 +32,7 @@ def build_index(raw_docs: list[dict]) -> list[dict]:
     index: list[dict] = []
 
     for doc in raw_docs:
-        chunks = split(doc["text"])
+        chunks = splitter(doc["text"])
 
         if len(chunks) == 1:
             index.append(
@@ -89,30 +93,46 @@ def run(
     query: str,
     index: list[dict],
     threshold: float = DEFAULT_THRESHOLD,
+    checker=None,
 ) -> dict:
-    """完整链路：问题 → 检索 → 精排 → 门控。
+    """完整链路：问题 → 检索 → 精排 → 门控（可选第二道闸）。
+
+    checker: 可选的证据审查函数，签名 (query, results) -> {"can_answer": bool, "reason": str}
+             传 rag.sufficiency.can_answer 就启用两级门控
 
     返回：
     {
         "status": "ok" | "insufficient",
+        "stage": "score" | "llm" | None,   在哪一道闸被拦下
         "results": [...],
-        "message": str,
+        "reason": str,
     }
-
-    注意：这里只到"能不能答"为止，真正生成答案是下一步的事。
-    先判断证据够不够，再决定要不要调大模型——顺序反了就会先花钱再拒答。
     """
     results = retrieve(query, index)
 
+    # 第一道：分数闸。便宜，宁可放进来
     if not is_sufficient(results, threshold=threshold):
         return {
             "status": "insufficient",
+            "stage": "score",
             "results": results,
-            "message": "知识库里没有足够证据回答这个问题，建议补充知识或转人工。",
+            "reason": "检索分数不足，直接拒绝（未调用大模型）",
         }
+
+    # 第二道：证据审查。贵，用来最终裁定
+    if checker is not None:
+        verdict = checker(query, results)
+        if not verdict["can_answer"]:
+            return {
+                "status": "insufficient",
+                "stage": "llm",
+                "results": results,
+                "reason": f"证据审查未通过：{verdict['reason']}",
+            }
 
     return {
         "status": "ok",
+        "stage": None,
         "results": results,
-        "message": "证据充分，可以进入生成环节（尚未实现）。",
+        "reason": "证据充分，可以进入生成环节（尚未实现）",
     }
