@@ -1,4 +1,4 @@
-"""阈值标定：把正负样本的最高分排在一起，看能不能画出一条线把它们分开。
+﻿"""阈值标定：把正负样本的最高分排在一起，看能不能画出一条线把它们分开。
 
 问题集从 corpus/questions.md 读取，不在本文件里硬编码——
 否则改了 problems.md 这里的脚本还在跑旧数据，得出的结论是假的。
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from rag.chunking import split_by_heading
 from rag.pipeline import build_index, retrieve
-from try_eval import load_cases
+from rag.dataset import load_cases
 
 text = Path("corpus/manual.md").read_text(encoding="utf-8")
 index = build_index([{"doc_id": "MANUAL", "text": text}], splitter=split_by_heading)

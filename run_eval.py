@@ -1,4 +1,4 @@
-"""一条命令跑完全部指标，并和上一次的基线对比。
+﻿"""一条命令跑完全部指标，并和上一次的基线对比。
 
 四个指标：
 - recall@1 / recall@2 : 检索找得准不准
@@ -20,7 +20,7 @@ from pathlib import Path
 from rag.chunking import split, split_by_heading, split_by_section
 from rag.gate import DEFAULT_THRESHOLD, is_sufficient
 from rag.pipeline import build_index, retrieve
-from try_eval import load_cases
+from rag.dataset import load_cases
 
 THRESHOLD = DEFAULT_THRESHOLD
 BASELINE_PATH = Path("baseline.json")

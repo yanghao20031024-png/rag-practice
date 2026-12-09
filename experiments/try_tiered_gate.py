@@ -1,4 +1,4 @@
-"""分级门控验证：只在擦边区调用 LLM，看效果是否不变、调用次数是否下降。
+﻿"""分级门控验证：只在擦边区调用 LLM，看效果是否不变、调用次数是否下降。
 
 对比基准（上一轮实测，全量复核）：
     误答 0，漏答 0，LLM 调用 16 次
@@ -12,7 +12,7 @@ from rag.chunking import split_by_heading
 from rag.gate import DEFAULT_THRESHOLD
 from rag.pipeline import DEFAULT_REVIEW_BELOW, build_index, run
 from rag.sufficiency import can_answer
-from try_eval import load_cases
+from rag.dataset import load_cases
 
 THRESHOLD = DEFAULT_THRESHOLD
 

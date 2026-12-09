@@ -1,4 +1,4 @@
-"""一道闸 vs 两道闸：同一批问题，看第二道判断改变了什么。
+﻿"""一道闸 vs 两道闸：同一批问题，看第二道判断改变了什么。
 
 注意：本脚本会真实调用 DeepSeek API（每个过线的样本一次调用）。
 """
@@ -9,7 +9,7 @@ from rag.chunking import split_by_heading
 from rag.gate import DEFAULT_THRESHOLD, is_sufficient
 from rag.pipeline import build_index, retrieve
 from rag.sufficiency import can_answer
-from try_eval import load_cases
+from rag.dataset import load_cases
 
 THRESHOLD = DEFAULT_THRESHOLD
 
