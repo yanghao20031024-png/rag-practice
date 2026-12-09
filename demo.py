@@ -10,11 +10,12 @@
 from pathlib import Path
 
 from rag.chunking import split_by_heading
+from rag.gate import DEFAULT_THRESHOLD
 from rag.generate import generate
 from rag.pipeline import build_index, run
 from rag.sufficiency import can_answer
 
-THRESHOLD = 2.5
+THRESHOLD = DEFAULT_THRESHOLD
 
 QUESTIONS = [
     "点击提交订单没有反应，订单没生成",

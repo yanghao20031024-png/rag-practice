@@ -9,11 +9,12 @@
 from pathlib import Path
 
 from rag.chunking import split_by_heading
+from rag.gate import DEFAULT_THRESHOLD
 from rag.pipeline import DEFAULT_REVIEW_BELOW, build_index, run
 from rag.sufficiency import can_answer
 from try_eval import load_cases
 
-THRESHOLD = 2.5
+THRESHOLD = DEFAULT_THRESHOLD
 
 text = Path("corpus/manual.md").read_text(encoding="utf-8")
 index = build_index([{"doc_id": "MANUAL", "text": text}], splitter=split_by_heading)
