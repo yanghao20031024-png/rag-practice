@@ -89,16 +89,27 @@ def retrieve(
     ]
 
 
+# 分级门控的分界线：分数高于此值直接放行，不再调用 LLM 复核。
+# 依据：实测正样本中，≥4.0 的 11 条全部被 LLM 判为"能回答"，
+# 对这 11 条做复核等于白花钱。
+DEFAULT_REVIEW_BELOW = 4.0
+
+
 def run(
     query: str,
     index: list[dict],
     threshold: float = DEFAULT_THRESHOLD,
     checker=None,
+    review_below: float | None = DEFAULT_REVIEW_BELOW,
 ) -> dict:
-    """完整链路：问题 → 检索 → 精排 → 门控（可选第二道闸）。
+    """完整链路：问题 → 检索 → 精排 → 门控（分数闸 + 可选证据审查）。
 
-    checker: 可选的证据审查函数，签名 (query, results) -> {"can_answer": bool, "reason": str}
-             传 rag.sufficiency.can_answer 就启用两级门控
+    checker:       可选的证据审查函数，签名 (query, results) -> {"can_answer", "reason"}
+    review_below:  只有最高分低于该值时才调用 checker；传 None 表示每次过线都复核
+
+    分级的意义：
+    分数 7.3 这种明确相关的，复核也是白花一次 API 调用；
+    真正需要判断的是 2.5~4.0 这段擦边区。
 
     返回：
     {
@@ -106,6 +117,7 @@ def run(
         "stage": "score" | "llm" | None,   在哪一道闸被拦下
         "results": [...],
         "reason": str,
+        "reviewed": bool,                  是否调用了 LLM 复核
     }
     """
     results = retrieve(query, index)
@@ -117,22 +129,31 @@ def run(
             "stage": "score",
             "results": results,
             "reason": "检索分数不足，直接拒绝（未调用大模型）",
+            "reviewed": False,
         }
 
-    # 第二道：证据审查。贵，用来最终裁定
+    # 第二道：证据审查。只对擦边区调用，高分直接信任分数闸
+    reviewed = False
     if checker is not None:
-        verdict = checker(query, results)
-        if not verdict["can_answer"]:
-            return {
-                "status": "insufficient",
-                "stage": "llm",
-                "results": results,
-                "reason": f"证据审查未通过：{verdict['reason']}",
-            }
+        best_score = results[0]["score"]
+        needs_review = review_below is None or best_score < review_below
+
+        if needs_review:
+            reviewed = True
+            verdict = checker(query, results)
+            if not verdict["can_answer"]:
+                return {
+                    "status": "insufficient",
+                    "stage": "llm",
+                    "results": results,
+                    "reason": f"证据审查未通过：{verdict['reason']}",
+                    "reviewed": True,
+                }
 
     return {
         "status": "ok",
         "stage": None,
         "results": results,
         "reason": "证据充分，可以进入生成环节（尚未实现）",
+        "reviewed": reviewed,
     }
