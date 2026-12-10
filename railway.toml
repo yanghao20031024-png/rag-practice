@@ -1,0 +1,9 @@
+# Railway 部署配置：用 Dockerfile 构建，用 /health 做健康检查
+[build]
+builder = "DOCKERFILE"
+
+[deploy]
+startCommand = "uvicorn service:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
