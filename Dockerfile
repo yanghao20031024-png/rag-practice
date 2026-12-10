@@ -5,8 +5,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PORT=8001
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
@@ -26,7 +25,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-EXPOSE 8001
+EXPOSE 8080
 
-# Railway 会注入 $PORT；本地没设 PORT 时默认 8001
-CMD ["sh", "-c", "uvicorn service:app --host 0.0.0.0 --port ${PORT:-8001}"]
+# Railway 会注入 $PORT；本地没设 PORT 时默认 8080
+CMD ["sh", "-c", "uvicorn service:app --host 0.0.0.0 --port ${PORT:-8080}"]
