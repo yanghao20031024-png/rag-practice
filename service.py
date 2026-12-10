@@ -5,9 +5,10 @@ agent 的依赖（langgraph / fastapi）和 RAG 的依赖（torch / sentence-tra
 几乎不相交。装进一个环境，要么背 2GB 的 torch，要么污染另一边的版本。
 服务边界就是依赖边界——共享能力时，共享接口，不共享环境。
 
-启动：
-    cd F:\rag-practice
-    .venv\\Scripts\\python.exe -m uvicorn service:app --port 8001
+启动（本地，Windows / macOS / Linux 通用）：
+    python -m uvicorn service:app --host 0.0.0.0 --port 8001
+
+部署见 DEPLOY.md；部署时端口由环境变量 PORT 决定，不用改代码。
 """
 
 from contextlib import asynccontextmanager
@@ -19,7 +20,9 @@ from pydantic import BaseModel, Field
 from rag.chunking import split_by_heading
 from rag.pipeline import build_index, retrieve
 
-MANUAL_PATH = Path("corpus/manual.md")
+# 相对项目根目录定位，不依赖当前工作目录。
+# 无论从哪里启动（本地终端、Docker、Railway），都能找到 corpus/manual.md。
+MANUAL_PATH = Path(__file__).resolve().parent / "corpus" / "manual.md"
 
 _index: list[dict] | None = None
 
