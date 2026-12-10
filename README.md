@@ -183,6 +183,34 @@ Windows 下用 `py.cmd` 可以跳过环境变量设置：
 
 ---
 
+## 作为服务运行（供 Agent 调用）
+
+`service.py` 把检索能力暴露成 HTTP 接口，供 `enterprise-agent` 调用。
+
+```bash
+.venv\Scripts\python.exe -m uvicorn service:app --port 8001
+```
+
+| 接口 | 说明 |
+|---|---|
+| `GET /health` | 健康检查，返回知识库块数 |
+| `POST /search` | 检索，返回带分数的候选条目 |
+
+```bash
+curl -X POST http://127.0.0.1:8001/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "上传图片格式不支持", "top_k": 2}'
+```
+
+**启动要等 20–30 秒**：lifespan 会加载 Embedding 和 Reranker 两个模型。
+为什么要预热整条链路：只建索引不够，`retrieve()` 内部还会用到 Reranker，
+它第一次调用时才加载，不预热的话第一个请求会撞上调用方的工具超时。
+
+> **注意**：默认只监听 `127.0.0.1`，**仅本机可访问**。
+> 要让别的机器调用，需要绑定 `0.0.0.0` 并开放端口，或部署到服务器。
+
+---
+
 ## 已知限制
 
 1. **语料很小**：5 条故障、约 2.7k 字。指标只能说明链路有效，不代表真实规模下的表现。
