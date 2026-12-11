@@ -1,3 +1,13 @@
+---
+title: RAG 可信问答检索服务
+emoji: 🔍
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+base_path: /health
+---
+
 # RAG 可信问答：从检索到「不知道该不该答」
 
 一个面向企业故障知识库的 RAG 系统。目标不是「能答」，而是**答得出来、答得对、答不出来时说得清**。
@@ -232,3 +242,24 @@ curl -X POST http://127.0.0.1:8001/search \
 ## License
 
 MIT
+
+---
+
+## 部署到 Hugging Face Spaces（Docker SDK）
+
+这个分支（`deploy/hf-spaces`）是给 Hugging Face Spaces 准备的：
+
+- `Dockerfile`：监听 7860 端口（Spaces 的默认端口）
+- 本文件顶部的 YAML 配置：`sdk: docker`、`app_port: 7860`
+- 详细步骤见 [`HF_SPACE.md`](HF_SPACE.md)：新建 Space → 选 Docker SDK → 把本分支推到 Space 的仓库 → 等构建完成
+
+部署后的地址形如 `https://<用户名>-<空间名>.hf.space`，验证：
+
+```bash
+curl https://<用户名>-<空间名>.hf.space/health
+# {"status":"ok","chunks":5}
+
+curl -X POST https://<用户名>-<空间名>.hf.space/search \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"系统同步失败怎么办","top_k":2}'
+```
