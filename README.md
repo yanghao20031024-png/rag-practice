@@ -8,6 +8,8 @@
 ![Recall](https://img.shields.io/badge/Recall%402-73.3%25-brightgreen)
 ![Faithfulness](https://img.shields.io/badge/Faithfulness-100%25%2046%2F46-brightgreen)
 
+本服务已作为独立检索服务，被 [enterprise-agent](https://github.com/yanghao20031024-png/enterprise-agent) 的 `query_knowledge` 工具调用，形成「诊断 → 查知识 → 出结论」闭环。
+
 ---
 
 ## 一条命令看效果
@@ -206,8 +208,14 @@ curl -X POST http://127.0.0.1:8001/search \
 为什么要预热整条链路：只建索引不够，`retrieve()` 内部还会用到 Reranker，
 它第一次调用时才加载，不预热的话第一个请求会撞上调用方的工具超时。
 
-> **注意**：默认只监听 `127.0.0.1`，**仅本机可访问**。
+> **注意**：`service.py` 只做检索，不做分数门控与生成。门控在 `rag/pipeline.py`，生成在 `rag/generate.py`，供本地 `demo.py` 与评估使用。
+>
+> 默认只监听 `127.0.0.1`，**仅本机可访问**。
 > 要让别的机器调用，需要绑定 `0.0.0.0` 并开放端口，或部署到服务器。
+
+### 部署
+
+已部署到 Railway（分支 `deploy/rag-service`），供 Agent 线上调用。服务暂未加鉴权，域名不公开分享。
 
 ---
 
@@ -216,16 +224,16 @@ curl -X POST http://127.0.0.1:8001/search \
 1. **语料很小**：5 条故障、约 2.7k 字。指标只能说明链路有效，不代表真实规模下的表现。
 2. **评估集多为自造**：15 条正样本按文档逻辑编写，只有 4 条负样本来自真实问题。真实问法会让指标下降。
 3. **第三周的关键结论基于 22 条样本**：阈值重叠区间（2.862~2.970）是这个规模下的观测值，扩样后会变。
-4. **无 pytest**：目前是脚本式评估，尚未纳入测试框架。
+4. **pytest 刚起步**：空结果守卫（无结果时不调 LLM，直接返回固定回复）与 2 项测试在分支 `fix/rag-empty-guard`，待合入 master；master 目前仍为脚本式评估。
 
 ---
 
 ## Roadmap
 
+- [x] 作为工具接入 Agent，形成「诊断 → 查知识 → 出结论」闭环
 - [ ] Small-to-big retrieval：小节检索、返回父块，同时拿到精度与上下文
 - [ ] 扩充真实语料与真实问法
 - [ ] pytest 化，接入 CI
-- [ ] 作为工具接入 Agent，形成「诊断 → 查知识 → 出结论」闭环
 
 ---
 
