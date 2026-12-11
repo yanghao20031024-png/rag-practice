@@ -59,7 +59,7 @@ def build_context(results: list[dict], max_items: int = MAX_EVIDENCE) -> str:
     lines = []
 
     for index, item in enumerate(results[:max_items], start=1):
-        lines.append(f"[{index}] {item[text]}")
+        lines.append(f"[{index}] {item['text']}")
 
     return "\n\n".join(lines)
 
