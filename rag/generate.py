@@ -13,6 +13,9 @@ import os
 MODEL = "deepseek-chat"
 MAX_EVIDENCE = 3
 
+# 空结果时的固定回复：不编答案，直接说不知道。
+EMPTY_ANSWER = "知识库中没有相关内容，暂时无法回答这个问题。"
+
 _client = None
 
 
@@ -24,7 +27,7 @@ def _get_client():
         from openai import OpenAI
 
         load_dotenv()
-        api_key = os.getenv("DEEPSEEK_API_KEY")
+        api_key = os.environ.get("DEEPSEEK_API_KEY")
         if not api_key:
             raise ValueError("没有读取到 DEEPSEEK_API_KEY，请检查 .env")
 
@@ -56,7 +59,7 @@ def build_context(results: list[dict], max_items: int = MAX_EVIDENCE) -> str:
     lines = []
 
     for index, item in enumerate(results[:max_items], start=1):
-        lines.append(f"[{index}] {item['text']}")
+        lines.append(f"[{index}] {item[text]}")
 
     return "\n\n".join(lines)
 
@@ -85,14 +88,25 @@ def generate(
 
     返回：
     {
-        "answer": str,          模型输出的答案
+        "answer": str,          模型输出的答案（空结果时是 EMPTY_ANSWER）
         "cited_ids": list[str], 答案里实际引用的 doc_id
         "context": str,         送进模型的上下文（调试用）
+        "status": "ok" | "insufficient",  是否正常生成
+        "reason": str,          状态说明；空结果时说明是守卫拦截
     }
     """
-    # 【必改点】在这里补一段守卫：
-    # 如果 results 是空的，直接返回一个固定回复，不要调用大模型。
-    # 想想为什么：空上下文会让模型自由发挥，而这时候它没有任何依据。
+    # 空结果守卫：没有证据就直接回固定回复，不要调大模型。
+    # 为什么必须在这里拦：build_context([]) 只会拼出空字符串，
+    # 模型拿到"空证据 + 请回答"时只能自由发挥，既白花一次 API 调用，
+    # 又可能编出一个看似像样的答案。宁可直接说不知道。
+    if not results:
+        return {
+            "answer": EMPTY_ANSWER,
+            "cited_ids": [],
+            "context": "",
+            "status": "insufficient",
+            "reason": "检索结果为空，守卫拦截，未调用大模型",
+        }
 
     context = build_context(results, max_items=max_items)
 
@@ -119,4 +133,6 @@ def generate(
         "answer": answer.strip(),
         "cited_ids": _extract_cited_ids(answer, results, max_items=max_items),
         "context": context,
+        "status": "ok",
+        "reason": "正常生成",
     }
