@@ -219,6 +219,46 @@ curl -X POST http://127.0.0.1:8001/search \
 
 ---
 
+## 作为 MCP server 运行（供支持 MCP 的 Agent 调用）
+
+`mcp_server.py` 把同一份检索能力包成 [MCP](https://modelcontextprotocol.io) server。
+MCP 是 Agent 和工具之间的统一协议：任何支持 MCP 的 Agent（Claude Code、Cursor、
+自研 Agent 等）配上 server 地址就能直接查这个知识库，不用照着私有 HTTP 接口写对接代码。
+
+启动（streamable HTTP 传输）：
+
+```bash
+.venv\Scripts\python.exe mcp_server.py
+# 默认监听 0.0.0.0:8080，端口可用环境变量 PORT 覆盖
+# MCP endpoint: http://<host>:<port>/mcp
+```
+
+暴露的 tool：
+
+| tool | 参数 | 说明 |
+|---|---|---|
+| `query_knowledge` | `question`（必填）、`top_k`（默认 2，范围 1~5） | 检索故障知识库，返回带分数的候选条目（`doc_id` / `title` / `text` / `score`） |
+
+别的 Agent 连接示例（以支持 MCP 的客户端配置为例，地址换成实际部署地址）：
+
+```json
+{
+  "mcpServers": {
+    "rag-knowledge": {
+      "url": "http://127.0.0.1:8080/mcp"
+    }
+  }
+}
+```
+
+与 `service.py` 的关系：两者是同一份检索能力的两个入口，内部都走
+`rag.pipeline.retrieve`、共用同一份索引；都只做检索，不做分数门控与生成，
+分数判断留给调用方。启动同样要等模型预热（Embedding + Reranker）。
+
+> **注意**：暂未加鉴权，不要把 server 地址公开分享，只给自己的 Agent 用。
+
+---
+
 ## 已知限制
 
 1. **语料很小**：5 条故障、约 2.7k 字。指标只能说明链路有效，不代表真实规模下的表现。
