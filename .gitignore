@@ -6,3 +6,7 @@ bge_chroma_db/
 chroma_db/
 *.db
 .pytest_cache/
+
+# 运行时上传的原文不进 Git，只保留目录占位
+corpus/uploads/*
+!corpus/uploads/.gitkeep

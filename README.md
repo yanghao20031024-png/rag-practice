@@ -197,12 +197,46 @@ Windows 下用 `py.cmd` 可以跳过环境变量设置：
 |---|---|
 | `GET /health` | 健康检查，返回知识库块数 |
 | `POST /search` | 检索，返回带分数的候选条目 |
+| `POST /documents` | 上传 `.md` / `.txt` 文档并增量加入索引（需鉴权） |
 
 ```bash
 curl -X POST http://127.0.0.1:8001/search \
   -H "Content-Type: application/json" \
   -d '{"query": "上传图片格式不支持", "top_k": 2}'
 ```
+
+### 上传文档到知识库
+
+`POST /documents` 接收 multipart 文件，只支持 UTF-8 编码的 `.md` / `.txt`，
+单文件上限 2MB。原文保存到 `corpus/uploads/`，随后复用现有标题切分逻辑切块、
+计算 embedding 并增量加入内存索引；上传成功后无需重启，`/search` 立即可检索到。
+服务在本地重启时也会重新加载 `corpus/uploads/` 下已有文档。
+
+上传是写知识库的操作，必须鉴权，防止任何人往知识库里塞假资料（知识库投毒）：
+先配置环境变量 `RAG_API_KEY`，请求时在 `X-API-Key` 请求头带上同一个值。
+**未配置 `RAG_API_KEY` 时上传接口直接禁用（fail closed）**，不会放行匿名上传。
+
+```bash
+export RAG_API_KEY='replace-with-a-long-random-secret'
+
+curl -X POST http://127.0.0.1:8001/documents \
+  -H "X-API-Key: $RAG_API_KEY" \
+  -F "file=@new-fault.md"
+```
+
+成功返回保存后的文件名、切分块数和新增 `doc_id` 列表，例如：
+
+```json
+{
+  "filename": "new-fault-20261214120000123456-abcdef12.md",
+  "chunk_count": 2,
+  "doc_ids": ["UPLOAD-new-fault-20261214120000123456-abcdef12-md#0", "UPLOAD-new-fault-20261214120000123456-abcdef12-md#1"]
+}
+```
+
+> **持久化限制**：Railway 等平台的文件系统通常是临时的，重新部署后
+> `corpus/uploads/` 里的上传文件会丢失。当前实现适合本地和单机验证；
+> 生产环境应把原文存到对象存储，并把向量存入向量数据库或持久化卷。
 
 **启动要等 20–30 秒**：lifespan 会加载 Embedding 和 Reranker 两个模型。
 为什么要预热整条链路：只建索引不够，`retrieve()` 内部还会用到 Reranker，
@@ -215,7 +249,7 @@ curl -X POST http://127.0.0.1:8001/search \
 
 ### 部署
 
-已部署到 Railway（分支 `deploy/rag-service`），供 Agent 线上调用。服务暂未加鉴权，域名不公开分享。
+已部署到 Railway（分支 `deploy/rag-service`），供 Agent 线上调用。`/health` 与 `/search` 暂未加鉴权，域名不公开分享；`POST /documents` 必须配置 `RAG_API_KEY` 并通过 `X-API-Key` 鉴权。
 
 ---
 
